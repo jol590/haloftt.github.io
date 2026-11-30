@@ -14,7 +14,6 @@
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
-<script src="config.js"></script>
 <style>
 :root{--red:#DB1514;--bg:#FFFFFF;--surf:#F8F9FA;--tx:#1E1E1E;--mut:#6B7280;--bd:#E5E7EB;--soft:#FDECEC;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141414;--surf:#1F1F1F;--tx:#F2F2F2;--mut:#A1A1AA;--bd:#363636;--soft:#3A1717;color-scheme:dark}}
@@ -55,19 +54,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <body>
 <div id="root"></div>
 <noscript><p style="padding:2rem;text-align:center;font-family:sans-serif">HALO-FTT memerlukan JavaScript. Aktifkan JavaScript di peramban Anda lalu muat ulang halaman.</p></noscript>
-<script>
+<script type="module">
+import { getActivation, logoutIdentity, setActivationPassword } from './identity.js';
+
 const{useState,useEffect}=React;
 const h=(t,p,...c)=>{if(p&&p.class){p={...p,className:p.class};delete p.class}return React.createElement(t,p,...c)};
 const html=htm.bind(h);
 const I=({n,c='w-5 h-5'})=>{const d=lucide.icons[n];return d?React.createElement('svg',{xmlns:'http://www.w3.org/2000/svg',viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round',className:c,'aria-hidden':true},(d[2]||d).map(([t,a],i)=>React.createElement(t,{...a,key:i}))):null};
 
-/* ===== PENGATURAN =====
-   Diatur di file config.js (SHEETS_URL dan LOCAL_ADMIN). Jangan ubah di sini. */
-const CFG=window.HALO_CONFIG||{};
-const SHEETS_URL=String(CFG.SHEETS_URL||'').trim();
-const LOCAL_ADMIN=CFG.LOCAL_ADMIN||{};
-
-const R=!!SHEETS_URL,YR=new Date().getFullYear(),W='max-w-6xl mx-auto px-4';
+const YR=new Date().getFullYear(),W='max-w-6xl mx-auto px-4';
 const NAV=[['beranda','Beranda'],['lapor','Buat Laporan'],['lacak','Lacak Tiket'],['faq','Pusat Bantuan (FAQ)'],['rapor','Rapor Kinerja']];
 const CATS=[
 {id:'akademik',t:'Kendala Akademik & KRS',d:'Pengisian KRS, bentrok jadwal, nilai, dan dinamika perkuliahan.',i:'BookOpen'},
@@ -88,29 +83,18 @@ const FAQ=[
 ['Apakah ini pengganti layanan darurat?','Bukan. Jika Anda atau orang lain dalam bahaya langsung, segera hubungi layanan darurat setempat atau orang terdekat yang dipercaya.']];
 
 /* ===== UTILITAS & DATA ===== */
-const iso=()=>new Date().toISOString();
 const fmt=x=>new Date(x).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
-const MEM={};
-const ls={get:(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));if(v!=null)return v}catch(e){}return k in MEM?MEM[k]:d},set:(k,v)=>{MEM[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const LK='haloftt-v2',MK='haloftt-mine',SK='haloftt-admin',SQ='haloftt-seq';
+const MK='haloftt-mine';
+const ls={get:(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));if(v!=null)return v}catch(e){}return d},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 async function call(b){
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);
-  try{const r=await fetch(SHEETS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b),signal:ac.signal});
+  try{const r=await fetch('/api/halo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),signal:ac.signal});
     const j=await r.json();if(!j.ok)throw new Error(j.err||'galat');return j.d}
   finally{clearTimeout(tm)}}
-const trk=t=>({id:t.id,cat:t.cat,step:t.step,anon:t.anon,ts:t.ts,rating:t.rating});
-const api=R?{
+const api={
   stats:()=>call({a:'stats'}),submit:f=>call({a:'submit',...f}),track:id=>call({a:'track',id}),rate:(id,s)=>call({a:'rate',id,s}),
-  login:(u,p)=>call({a:'login',u,p}),all:t=>call({a:'all',t}),adv:(t,id)=>call({a:'adv',t,id}),del:(t,ids)=>call({a:'del',t,ids})
-}:{
-  stats:async()=>ls.get(LK,[]).map(t=>({cat:t.cat,step:t.step,ts:t.ts,rating:t.rating})),
-  submit:async f=>{const L=ls.get(LK,[]),n=Math.max(100,ls.get(SQ,0),...L.map(t=>+t.id.split('-')[2]))+1,t={id:'FTT-'+YR+'-'+n,...f,step:0,rating:0,ts:{0:iso()}};ls.set(SQ,n);ls.set(LK,[...L,t]);return{id:t.id}},
-  track:async id=>{const t=ls.get(LK,[]).find(x=>x.id===id);return t?trk(t):null},
-  rate:async(id,s)=>{ls.set(LK,ls.get(LK,[]).map(t=>t.id===id&&t.step===3&&!t.rating?{...t,rating:s}:t))},
-  login:async(u,p)=>{const k=String(u).toLowerCase();if(Object.prototype.hasOwnProperty.call(LOCAL_ADMIN,k)&&LOCAL_ADMIN[k]===p)return'local';throw new Error('login')},
-  all:async()=>ls.get(LK,[]),
-  adv:async(t,id)=>{ls.set(LK,ls.get(LK,[]).map(x=>x.id===id&&x.step<3?{...x,step:x.step+1,ts:{...x.ts,[x.step+1]:iso()}}:x))},
-  del:async(t,ids)=>{const L=ls.get(LK,[]),s=new Set(ids);ls.set(SQ,Math.max(ls.get(SQ,0),...L.map(x=>+x.id.split('-')[2])));ls.set(LK,L.filter(x=>!s.has(x.id)))}
+  login:(u,p)=>call({a:'login',u,p}),session:()=>call({a:'session'}),logout:()=>call({a:'logout'}),
+  all:()=>call({a:'all'}),adv:id=>call({a:'adv',id}),del:ids=>call({a:'del',ids})
 };
 const calc=tix=>{const rs=tix.filter(t=>t.ts&&t.ts[0]&&t.ts[1]).map(t=>(new Date(t.ts[1])-new Date(t.ts[0]))/36e5),rt=tix.filter(t=>t.rating).map(t=>t.rating);
   return{total:tix.length,done:tix.filter(t=>t.step===3).length,resp:rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:null,sat:rt.length?Math.round(rt.reduce((a,b)=>a+b,0)/rt.length/5*100):null}};
@@ -135,7 +119,7 @@ function TrackBar({onGo,init='',mine}){
   return html`<div>
     <div class="flex gap-2" onKeyDown=${enter(()=>go(v))}>
       <div class="relative flex-1"><span class="absolute left-3 top-1/2 -translate-y-1/2 mut"><${I} n="Search"/></span>
-        <input class="inp !mt-0 pl-10" aria-label="Kode tiket" placeholder=${'Masukkan kode tiket, mis. FTT-'+YR+'-101'} value=${v} onChange=${e=>setV(e.target.value)}/></div>
+        <input class="inp !mt-0 pl-10" aria-label="Kode tiket" placeholder=${'Mis. FTT-'+YR+'-123456789012'} value=${v} onChange=${e=>setV(e.target.value)}/></div>
       <button class="btn" type="button" onClick=${()=>go(v)}>Lacak</button></div>
     ${mine.length>0&&html`<div class="flex flex-wrap items-center gap-2 mt-3 text-sm"><span class="mut">Tiket Anda di perangkat ini:</span>
       ${mine.slice(-4).reverse().map(id=>html`<button key=${id} type="button" class="chip" onClick=${()=>{setV(id);go(id)}}>${id}</button>`)}</div>`}</div>`}
@@ -154,13 +138,13 @@ function Ticket({t,adv,rate}){
       <div class="flex flex-wrap gap-2 mt-2">${[1,2,3,4,5].map(n=>html`<button key=${n} class="btn2 !px-3 !py-1.5" aria-label=${'Beri nilai '+n+' dari 5'} onClick=${()=>rate(t.id,n)}>${n}<${I} n="Star" c="w-4 h-4"/></button>`)}</div></div>`}</div>`}
     ${adv&&t.step<3&&html`<button class="btn2" onClick=${()=>adv(t.id)}><${I} n="Zap" c="w-4 h-4"/>Perbarui status (admin)</button>`}</div>`}
 
-function Stats({tix}){
-  const s=calc(tix);
+function Stats({tix=[],stats}){
+  const s=stats||calc(tix);
   const it=[['Total Laporan Masuk',s.total,'FileText'],['Kasus Selesai',s.done,'CheckCheck'],['Rata-rata Waktu Respons',s.resp===null?'Target < 12 Jam':s.resp<1?'< 1 Jam':s.resp.toFixed(1)+' Jam','Clock'],['Indeks Kepuasan',s.sat===null?'Belum ada':s.sat+'%','Star']];
   return html`<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">${it.map(([l,v,ic])=>html`<div key=${l} class="card p-4 sm:p-5">
     <div class="ico"><${I} n=${ic}/></div><div key=${v} class="pop text-2xl sm:text-3xl font-extrabold mt-3">${v}</div><div class="text-sm mut mt-1">${l}</div></div>`)}</div>`}
 
-function Home({tix,mine,goTrack,goRep}){
+function Home({stats,mine,goTrack,goRep}){
   const strip=[['Clock','Respon Awal < 12 Jam'],['ShieldCheck','100% Kerahasiaan Terjaga'],['Users','Sinergi Lintas Departemen FTT']];
   return html`<div>
     <section style=${{background:'linear-gradient(180deg,var(--soft),var(--bg))'}}><div class=${W+' py-12 sm:py-16 text-center'}>
@@ -173,7 +157,7 @@ function Home({tix,mine,goTrack,goRep}){
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">${CATS.map(c=>html`<button key=${c.id} class="card hov p-5 text-left" onClick=${()=>goRep(c.id)}>
         <div class="ico"><${I} n=${c.i}/></div><div class="font-bold mt-3">${c.t}</div><div class="text-sm mut mt-1">${c.d}</div>
         <div class="red text-sm font-semibold mt-3 inline-flex items-center gap-1">Buat laporan <${I} n="ArrowRight" c="w-4 h-4"/></div></button>`)}</div></section>
-    <section class=${W+' pb-10'}><h2 class="text-2xl font-extrabold mb-4">Transparansi layanan</h2><${Stats} tix=${tix}/></section>
+    <section class=${W+' pb-10'}><h2 class="text-2xl font-extrabold mb-4">Transparansi layanan</h2><${Stats} stats=${stats}/></section>
     <section class=${W+' pb-12'}><h2 class="text-2xl font-extrabold">Perjalanan laporan Anda</h2>
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">${STEPS.map((s,i)=>html`<div key=${i} class="card p-4"><span class="dot on">${i+1}</span><div class="font-bold mt-2">${s.n}</div><div class="text-sm mut mt-1">${s.d}</div></div>`)}</div></section></div>`}
 
@@ -188,7 +172,7 @@ function Report({cat0,onSubmit}){
     if(f.title.trim().length<5)x.title='Tulis judul singkat minimal 5 karakter.';
     if(f.desc.trim().length<20)x.desc='Ceritakan kendala Anda minimal 20 karakter agar mudah ditindaklanjuti.';
     setEr(x);if(Object.keys(x).length)return;
-    setBusy(true);try{await onSubmit(f)}catch(err){setEr({form:'Laporan belum terkirim. Periksa koneksi internet Anda lalu coba lagi.'});setBusy(false)}};
+    setBusy(true);try{await onSubmit(f)}catch(err){setEr({form:err.message==='layanan'?'Layanan belum menerima laporan. Silakan coba lagi setelah admin diaktifkan.':err.message==='input'?'Periksa kembali isian laporan Anda.':'Laporan belum terkirim. Periksa koneksi internet Anda lalu coba lagi.'});setBusy(false)}};
   return html`<div class=${W+' py-10 max-w-3xl'}><h1 class="text-3xl font-extrabold">Buat Laporan</h1>
     <p class="mut mt-1">Ceritakan kendala Anda dengan tenang. Kami hadir untuk mendengarkan dan mendampingi.</p>
     <div class="mt-6 grid gap-5" onKeyDown=${enter(sub)}>
@@ -200,8 +184,8 @@ function Report({cat0,onSubmit}){
         <div class="text-sm mut">Nama dan NIM tidak diminta dan tidak disimpan. Simpan kode tiket Anda untuk memantau laporan.</div></div>
         <button type="button" role="switch" aria-label="Kirim sebagai anonim" aria-checked=${f.anon} class=${'sw '+(f.anon?'on':'')} onClick=${()=>setF(o=>({...o,anon:!o.anon,name:'',nim:''}))}><span></span></button></div>
       <div class="grid sm:grid-cols-2 gap-4">
-        <${Fld} l="Nama Lengkap" e=${er.name}><input class="inp" disabled=${f.anon} placeholder=${f.anon?'Disembunyikan (mode anonim)':'Nama Anda'} value=${f.name} onChange=${e=>set('name',e.target.value)}/><//>
-        <${Fld} l="NIM" e=${er.nim}><input class="inp" disabled=${f.anon} placeholder=${f.anon?'Disembunyikan (mode anonim)':'Nomor Induk Mahasiswa'} value=${f.nim} onChange=${e=>set('nim',e.target.value)}/><//></div>
+        <${Fld} l="Nama Lengkap" e=${er.name}><input class="inp" maxLength="150" disabled=${f.anon} placeholder=${f.anon?'Disembunyikan (mode anonim)':'Nama Anda'} value=${f.name} onChange=${e=>set('name',e.target.value)}/><//>
+        <${Fld} l="NIM" e=${er.nim}><input class="inp" maxLength="50" disabled=${f.anon} placeholder=${f.anon?'Disembunyikan (mode anonim)':'Nomor Induk Mahasiswa'} value=${f.nim} onChange=${e=>set('nim',e.target.value)}/><//></div>
       <${Fld} l="Judul Laporan" e=${er.title}><input class="inp" maxLength="150" placeholder="Ringkas dalam satu kalimat" value=${f.title} onChange=${e=>set('title',e.target.value)}/><//>
       <${Fld} l="Ceritakan Kendala Anda" e=${er.desc}><textarea class="inp" rows="5" maxLength="3000" placeholder="Apa yang terjadi, kapan, dan bantuan apa yang Anda harapkan?" value=${f.desc} onChange=${e=>set('desc',e.target.value)}></textarea><//>
       <p class="text-xs mut">Laporan dicatat dalam arsip ADKESMAH untuk penanganan dan evaluasi layanan. Jika Anda memilih anonim, nama dan NIM tidak disimpan.</p>
@@ -258,7 +242,7 @@ function DelDialog({tix,close,onDel}){
 function Archive({tix,onDel}){
   const[m,setM]=useState(''),[dlg,setDlg]=useState(false),say=x=>{setM(x);setTimeout(()=>setM(''),3500)},rows=tix.map(row);
   return html`<div class="card p-5 mt-6"><div class="flex flex-wrap items-start justify-between gap-3"><div><h2 class="font-bold">Arsip data laporan</h2>
-    <p class="text-sm mut">${rows.length} laporan tercatat. Sumber data: ${R?'Google Sheets (terpusat)':'peramban ini (mode uji)'}.</p></div>
+    <p class="text-sm mut">${rows.length} laporan tercatat di arsip terpusat.</p></div>
     <div class="flex flex-wrap gap-2"><button class="btn" disabled=${!rows.length} onClick=${()=>exportXlsx(tix).catch(()=>say('Gagal membuat file.'))}><${I} n="Download" c="w-4 h-4"/>Unduh Spreadsheet (.xlsx)</button>
       <button class="btn2" disabled=${!rows.length} onClick=${async()=>{await copyText([COLS,...rows].map(r=>r.map(v=>{v=String(v).replace(/[\t\n\r]+/g,' ');return/^[=+\-@]/.test(v)?"'"+v:v}).join('\t')).join('\n'));say('Tersalin. Tempel di sel A1 Google Sheets atau Excel.')}}><${I} n="Copy" c="w-4 h-4"/>Salin untuk Google Sheets</button>
       <button class="btn2 dng" disabled=${!rows.length} onClick=${()=>setDlg(true)}><${I} n="Trash2" c="w-4 h-4"/>Hapus Riwayat Data</button></div></div>
@@ -269,19 +253,34 @@ function Archive({tix,onDel}){
     <p class="text-xs mut mt-2">Menampilkan 10 laporan terbaru. File unduhan memuat semua baris dan lembar Ringkasan.</p>`}
     ${dlg&&html`<${DelDialog} tix=${tix} close=${()=>setDlg(false)} onDel=${async ids=>{await onDel(ids);say(ids.length+' laporan berhasil dihapus dari arsip.')}}/>`}</div>`}
 
-function Login({onLogin}){
+function Login({onLogin,notice}){
   const[u,setU]=useState(''),[pw,setPw]=useState(''),[er,setEr]=useState(''),[busy,setBusy]=useState(false);
   const sub=async e=>{if(e&&e.preventDefault)e.preventDefault();if(busy)return;setBusy(true);setEr('');
-    try{await onLogin(u.trim(),pw)}catch(x){setEr(x.message==='login'?'Nama pengguna atau kata sandi salah.':x.message==='terkunci'?'Terlalu banyak percobaan gagal. Coba lagi dalam 10 menit.':'Tidak dapat terhubung ke server. Periksa koneksi Anda.');setBusy(false)}};
+    try{await onLogin(u.trim(),pw)}catch(x){setEr(x.message==='login'?'Nama pengguna atau kata sandi salah.':x.message==='aktivasi'?'Akun belum aktif. Buka undangan admin dari email terlebih dahulu.':x.message==='terkunci'?'Terlalu banyak percobaan. Coba lagi nanti.':'Tidak dapat terhubung ke server. Coba lagi nanti.');setBusy(false)}};
   const key=e=>{if(e.key==='Enter')sub(e)};
   return html`<div class=${W+' py-12 max-w-md'}><div class="card p-6"><div class="ico"><${I} n="Lock"/></div>
     <h1 class="text-2xl font-extrabold mt-3">Masuk Admin</h1>
     <p class="text-sm mut mt-1">Rapor Kinerja dan data laporan hanya dapat diakses pengurus ADKESMAH.</p>
-    ${!R&&html`<p class="text-xs mut mt-2">Mode uji: akun admin diatur pada LOCAL_ADMIN di config.js.</p>`}
+    ${notice&&html`<p class="text-sm mut mt-2" role="status">${notice}</p>`}
     <div class="mt-4 grid gap-3">
       <${Fld} l="Nama pengguna"><input class="inp" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck=${false} value=${u} onKeyDown=${key} onChange=${e=>setU(e.target.value)}/><//>
       <${Fld} l="Kata sandi" e=${er}><input class="inp" type="password" autoComplete="current-password" value=${pw} onKeyDown=${key} onChange=${e=>setPw(e.target.value)}/><//>
       <button class="btn" type="button" disabled=${busy} onClick=${sub}>${busy?'Memeriksa…':'Masuk'}</button></div></div></div>`}
+
+function Activation({callback,onDone}){
+  const[pw,setPw]=useState(''),[busy,setBusy]=useState(false),[er,setEr]=useState('');
+  const sub=async e=>{e.preventDefault();if(busy)return;
+    if(pw.length<12){setEr('Gunakan sedikitnya 12 karakter.');return}
+    setBusy(true);setEr('');
+    try{await setActivationPassword(callback,pw)}catch(e){setEr('Kata sandi belum tersimpan. Periksa apakah tautan masih berlaku.');setBusy(false);return}
+    await onDone()};
+  return html`<div class=${W+' py-12 max-w-md'}><div class="card p-6"><div class="ico"><${I} n="Lock"/></div>
+    <h1 class="text-2xl font-extrabold mt-3">Atur Kata Sandi Admin</h1>
+    <p class="text-sm mut mt-1">Buat kata sandi baru untuk akun admin Anda.</p>
+    <form class="mt-4 grid gap-3" onSubmit=${sub}>
+      <${Fld} l="Kata sandi baru" e=${er}><input class="inp" type="password" autoComplete="new-password" minLength="12" maxLength="256" required value=${pw} onChange=${e=>setPw(e.target.value)}/><//>
+      <button class="btn" type="submit" disabled=${busy}>${busy?'Menyimpan…':'Simpan Kata Sandi'}</button>
+    </form></div></div>`}
 
 function Rapor({tix,adm,adv,del,logout,reload,goTrack}){
   const total=tix.length,rec=[...tix].reverse().slice(0,5);
@@ -301,24 +300,33 @@ function Rapor({tix,adm,adv,del,logout,reload,goTrack}){
 function App(){
   const P=NAV.map(n=>n[0]),pr=()=>{const x=location.hash.slice(1);return P.includes(x)?x:'beranda'};
   const[pg,setPg]=useState(pr),[tix,setTix]=useState([]),[cat,setCat]=useState(''),[code,setCode]=useState(''),[modal,setModal]=useState(null),[menu,setMenu]=useState(false),[op,setOp]=useState(0),[ver,setVer]=useState(0),[found,setFound]=useState(null),[fs,setFs]=useState(''),[mine,setMine]=useState(()=>ls.get(MK,[])),
-    [adm,setAdm]=useState(()=>{try{return JSON.parse(sessionStorage.getItem(SK))}catch(e){return null}});
+    [adm,setAdm]=useState(null),[stats,setStats]=useState(null),[activation,setActivation]=useState(null),[notice,setNotice]=useState('');
   useEffect(()=>{const f=()=>{setPg(pr());window.scrollTo(0,0)};addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[]);
   const go=p=>{setMenu(false);setPg(p);window.scrollTo(0,0);try{location.hash=p}catch(e){}};
-  const logout=()=>{setAdm(null);try{sessionStorage.removeItem(SK)}catch(e){}go('beranda')};
-  useEffect(()=>{let off=false;(async()=>{try{const d=adm?await api.all(adm.t):await api.stats();if(!off)setTix(d)}catch(e){if(e.message==='sesi'&&!off)logout()}})();return()=>{off=true}},[adm,ver]);
+  useEffect(()=>{let off=false;(async()=>{
+    try{const callback=await getActivation();if(!off&&callback){setActivation(callback);go('rapor');return}}
+    catch(e){if(!off){setNotice('Tautan aktivasi tidak dapat dibuka.');go('rapor')}return}
+    try{const current=await api.session();if(!off&&current)setAdm(current)}catch(e){}
+  })();return()=>{off=true}},[]);
+  const activate=async()=>{setActivation(null);go('rapor');
+    try{const current=await api.session();if(current)setAdm(current);else setNotice('Kata sandi tersimpan. Setelah peran admin ditetapkan, muat ulang halaman ini.')}
+    catch(e){setNotice('Kata sandi tersimpan. Muat ulang halaman ini untuk memeriksa akses admin.')}};
+  const logout=async()=>{setTix([]);setAdm(null);go('beranda');
+    await Promise.allSettled([api.logout(),logoutIdentity()])};
+  useEffect(()=>{let off=false;api.stats().then(data=>{if(!off)setStats(data)}).catch(()=>{});return()=>{off=true}},[ver]);
+  useEffect(()=>{if(!adm)return;let off=false;api.all().then(data=>{if(!off)setTix(data)}).catch(e=>{if(e.message==='sesi'&&!off)logout()});return()=>{off=true}},[adm,ver]);
   useEffect(()=>{if(adm&&pg==='rapor'){const i=setInterval(()=>setVer(v=>v+1),60000);return()=>clearInterval(i)}},[adm,pg]);
   useEffect(()=>{if(!code){setFound(null);setFs('');return}let off=false;setFs('load');setFound(f=>f&&f.id===code?f:null);
     api.track(code).then(t=>{if(!off){setFound(t);setFs(t?'':'none')}}).catch(()=>{if(!off){setFound(null);setFs('err')}});return()=>{off=true}},[code,ver]);
-  const login=async(u,p)=>{const t=await api.login(u,p),a={u,t};setAdm(a);try{sessionStorage.setItem(SK,JSON.stringify(a))}catch(e){}};
-  const adv=async id=>{try{await api.adv(adm.t,id)}catch(e){if(e.message==='sesi')return logout()}setVer(v=>v+1)};
-  const del=async ids=>{try{await api.del(adm.t,ids)}catch(e){if(e.message==='sesi'){logout();return}throw e}setVer(v=>v+1)};
+  const login=async(u,p)=>{setAdm(await api.login(u,p));setNotice('')};
+  const adv=async id=>{try{await api.adv(id)}catch(e){if(e.message==='sesi')return logout()}setVer(v=>v+1)};
+  const del=async ids=>{try{await api.del(ids)}catch(e){if(e.message==='sesi')logout();throw e}setVer(v=>v+1)};
   const rate=async(id,s)=>{try{await api.rate(id,s)}catch(e){}setVer(v=>v+1)};
   const goRep=c=>{setCat(c);go('lapor')},goTrack=c=>{setCode(c);setVer(v=>v+1);go('lacak')};
   const add=async f=>{const r=await api.submit({cat:f.cat,title:f.title.trim(),desc:f.desc.trim(),anon:f.anon,name:f.anon?'':f.name.trim(),nim:f.anon?'':f.nim.trim()});
     const m=[...mine,r.id];setMine(m);ls.set(MK,m);setModal({id:r.id,anon:f.anon});setVer(v=>v+1);setCat('');go('beranda')};
   const nav=NAV.filter(n=>n[0]!=='rapor'||adm);
   return html`<div>
-    ${!R&&html`<div class="bar" role="note">Mode uji: data hanya tersimpan di peramban ini dan belum terhubung ke Google Sheets.</div>`}
     <header class="sticky z-50 border-b" style=${{top:'env(safe-area-inset-top,0px)',background:'var(--bg)',borderColor:'var(--bd)'}}>
       <div class=${W+' h-16 flex items-center justify-between gap-3'}>
         <button class="flex items-center gap-2" onClick=${()=>go('beranda')} aria-label="HALO-FTT, ke beranda">
@@ -330,7 +338,7 @@ function App(){
       ${menu&&html`<div class="lg:hidden border-t px-4 py-2 grid" style=${{borderColor:'var(--bd)'}}>${nav.map(([k,l])=>html`<button key=${k} class=${'nl '+(pg===k?'on':'')} onClick=${()=>go(k)}>${l}</button>`)}
         <button class="btn my-2 sm:hidden" onClick=${()=>goRep('')}>Lapor Sekarang</button></div>`}</header>
     <main>
-      ${pg==='beranda'&&html`<${Home} tix=${tix} mine=${mine} goTrack=${goTrack} goRep=${goRep}/>`}
+      ${pg==='beranda'&&html`<${Home} stats=${stats} mine=${mine} goTrack=${goTrack} goRep=${goRep}/>`}
       ${pg==='lapor'&&html`<${Report} cat0=${cat} onSubmit=${add}/>`}
       ${pg==='lacak'&&html`<div class=${W+' py-10 max-w-3xl'}><h1 class="text-3xl font-extrabold">Lacak Tiket</h1>
         <p class="mut mt-1 mb-5">Masukkan kode tiket untuk melihat status dan lini masa penanganan.</p>
@@ -343,11 +351,12 @@ function App(){
         <p class="mut mt-1 mb-5">Jawaban atas pertanyaan yang paling sering diajukan mahasiswa FTT.</p>
         <div class="grid gap-3">${FAQ.map(([q,a],i)=>html`<div key=${i} class="card"><button class="w-full flex items-center justify-between gap-3 p-4 text-left font-semibold" aria-expanded=${op===i+1} onClick=${()=>setOp(op===i+1?0:i+1)}>${q}<span style=${{transform:op===i+1?'rotate(180deg)':'none'}}><${I} n="ChevronDown"/></span></button>
           ${op===i+1&&html`<p class="px-4 pb-4 text-sm mut">${a}</p>`}</div>`)}</div></div>`}
-      ${pg==='rapor'&&!adm&&html`<${Login} onLogin=${login}/>`}
-      ${pg==='rapor'&&adm&&html`<${Rapor} tix=${tix} adm=${adm} adv=${adv} del=${del} logout=${logout} reload=${()=>setVer(v=>v+1)} goTrack=${goTrack}/>`}
+      ${pg==='rapor'&&activation&&html`<${Activation} callback=${activation} onDone=${activate}/>`}
+      ${pg==='rapor'&&!activation&&!adm&&html`<${Login} onLogin=${login} notice=${notice}/>`}
+      ${pg==='rapor'&&!activation&&adm&&html`<${Rapor} tix=${tix} adm=${adm} adv=${adv} del=${del} logout=${logout} reload=${()=>setVer(v=>v+1)} goTrack=${goTrack}/>`}
     </main>
     <footer class="border-t mt-6" style=${{borderColor:'var(--bd)',background:'var(--surf)'}}><div class=${W+' py-6 text-sm mut flex flex-wrap justify-between gap-3'}>
-      <span>© ${YR} ADKESMAH BEM FTT, IPB University.${R?'':' Mode uji: data tersimpan di peramban ini.'}</span>
+      <span>© ${YR} ADKESMAH BEM FTT, IPB University.</span>
       <button class="underline" onClick=${()=>go('rapor')}>${adm?'Rapor Kinerja':'Masuk Admin'}</button></div></footer>
     ${modal&&html`<${Modal} t=${modal} close=${()=>setModal(null)} track=${()=>{const c=modal.id;setModal(null);goTrack(c)}}/>`}</div>`}
 
