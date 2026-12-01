@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HALO-FTT | ADKESMAH BEM FTT IPB</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{--red:#DB1514;--bg:#FFFFFF;--surf:#F8F9FA;--tx:#1E1E1E;--mut:#6B7280;--bd:#E5E7EB;--soft:#FDECEC;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141414;--surf:#1F1F1F;--tx:#F2F2F2;--mut:#A1A1AA;--bd:#363636;--soft:#3A1717;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#141414;--surf:#1F1F1F;--tx:#F2F2F2;--mut:#A1A1AA;--bd:#363636;--soft:#3A1717;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--tx);font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:60}
+.mut{color:var(--mut)}.red{color:var(--red)}
+.card{background:var(--surf);border:1px solid var(--bd);border-radius:.75rem;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.btn,.btn2{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border-radius:.75rem;font-weight:600;padding:.6rem 1.1rem;transition:.15s;font-size:.9rem}
+.btn{background:var(--red);color:#fff}.btn:hover{filter:brightness(.88)}
+.btn2{background:var(--bg);border:1px solid var(--bd);color:var(--tx)}.btn2:hover{border-color:var(--red);color:var(--red)}
+.btn:disabled,.btn2:disabled{opacity:.5;cursor:not-allowed}
+.inp{width:100%;margin-top:.35rem;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:.75rem;padding:.65rem .85rem}
+.inp:focus,.btn:focus-visible,.btn2:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.inp:disabled{opacity:.55;cursor:not-allowed;background:var(--surf)}
+.chip{border:1px solid var(--bd);background:var(--bg);color:var(--red);border-radius:999px;padding:.15rem .65rem;font-size:.75rem;font-weight:600}
+.chip:hover{background:var(--soft)}
+.nl{padding:.45rem .8rem;border-radius:.6rem;font-size:.9rem;font-weight:600;color:var(--mut);text-align:left}
+.nl:hover{background:var(--surf);color:var(--tx)}.nl.on{color:var(--red);background:var(--soft)}
+.badge{background:var(--soft);color:var(--red);font-weight:700;font-size:.8rem;border-radius:999px;padding:.25rem .75rem}
+.dot{width:2rem;height:2rem;border-radius:999px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bd);background:var(--bg);color:var(--mut);font-size:.8rem;font-weight:700;flex:none}
+.dot.on{background:var(--red);border-color:var(--red);color:#fff}
+.line{width:2px;flex:1;min-height:1.25rem;background:var(--bd)}.line.on{background:var(--red)}
+.sw{position:relative;width:2.75rem;height:1.5rem;border-radius:999px;background:var(--bd);flex:none;transition:.2s}
+.sw span{position:absolute;top:2px;left:2px;width:1.25rem;height:1.25rem;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--red)}.sw.on span{transform:translateX(1.25rem)}
+.sel{border:2px solid var(--bd);background:var(--bg);border-radius:.75rem;padding:.75rem;text-align:left;display:flex;gap:.6rem;align-items:flex-start}
+.sel.on{border-color:var(--red);background:var(--soft)}
+.ico{width:2.5rem;height:2.5rem;border-radius:.75rem;background:var(--soft);color:var(--red);display:flex;align-items:center;justify-content:center;flex:none}
+.hov{transition:.15s}.hov:hover{transform:translateY(-2px);border-color:var(--red)}
+@keyframes pop{0%{transform:scale(1.25);color:var(--red)}100%{transform:scale(1)}}.pop{animation:pop .5s}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.hov,.sw,.sw span{transition:none}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const{useState,useEffect}=React;
+const h=(t,p,...c)=>{if(p&&p.class){p={...p,className:p.class};delete p.class}return React.createElement(t,p,...c)};
+const html=htm.bind(h);
+const I=({n,c='w-5 h-5'})=>{const d=lucide.icons[n];return d?React.createElement('svg',{xmlns:'http://www.w3.org/2000/svg',viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round',className:c,'aria-hidden':true},(d[2]||d).map(([t,a],i)=>React.createElement(t,{...a,key:i}))):null};
+
+/* ===== PENGATURAN ===== */
+// Tempel URL Web App Google Apps Script di sini untuk mode produksi (data terpusat di Google Sheets).
+// Jika dikosongkan, aplikasi berjalan dalam "mode uji": data hanya tersimpan di peramban ini.
+const SHEETS_URL='https://script.google.com/macros/s/AKfycbwMyV1XXhe9DyZpRCX-HKnhmGp_oKM5-4L7Lwh-tVS8j5gn213UieqNtOpLOSWw4e-K/exec';
+// Akun admin MODE UJI saja. Pada mode produksi, akun admin diatur di Apps Script (ADMINS).
+const LOCAL_ADMIN={adkesmah:'Adk3smah-FTT#26'};
+
+const R=!!SHEETS_URL,YR=new Date().getFullYear(),W='max-w-6xl mx-auto px-4';
+const NAV=[['beranda','Beranda'],['lapor','Buat Laporan'],['lacak','Lacak Tiket'],['faq','Pusat Bantuan (FAQ)'],['rapor','Rapor Kinerja']];
+const CATS=[
+{id:'akademik',t:'Kendala Akademik & KRS',d:'Pengisian KRS, bentrok jadwal, nilai, dan dinamika perkuliahan.',i:'BookOpen'},
+{id:'ukt',t:'UKT, Finansial & Beasiswa',d:'Penyesuaian UKT, keringanan biaya, dan informasi beasiswa.',i:'Wallet'},
+{id:'fasilitas',t:'Fasilitas & Laboratorium',d:'Kondisi ruang kelas, alat praktikum, internet, dan sarana kampus.',i:'FlaskConical'},
+{id:'non',t:'Isu Non-Akademik & Perlindungan',d:'Kesehatan mental, perundungan, kekerasan, dan isu personal lainnya.',i:'HeartHandshake'}];
+const STEPS=[
+{n:'Diterima',d:'Laporan masuk ke sistem dan menunggu verifikasi tim ADKESMAH.'},
+{n:'Diverifikasi',d:'Tim memeriksa kelengkapan laporan dan menentukan arah advokasi.'},
+{n:'Audiensi Dekanat',d:'Isu dibawa ke dekanat atau program studi untuk dibahas dan ditindaklanjuti.'},
+{n:'Selesai',d:'Kasus tuntas ditangani dan hasilnya disampaikan kepada pelapor.'}];
+const FAQ=[
+['Apakah identitas saya dijamin kerahasiaannya?','Ya. Identitas pelapor hanya diketahui tim ADKESMAH yang menangani kasus. Anda juga dapat memakai mode anonim sehingga nama dan NIM tidak diminta dan tidak disimpan.'],
+['Berapa lama laporan saya mendapat respons?','Target respons awal kami kurang dari 12 jam. Penyelesaian akhir bergantung pada kompleksitas kasus dan pihak yang terlibat.'],
+['Apa arti status pada tiket saya?','Diterima: laporan masuk. Diverifikasi: tim memeriksa dan menentukan arah advokasi. Audiensi Dekanat: isu dibawa ke pihak fakultas. Selesai: kasus tuntas dan hasil disampaikan.'],
+['Hal apa saja yang bisa dilaporkan?','Kendala akademik dan KRS, UKT dan finansial, fasilitas dan laboratorium, serta isu non-akademik seperti perundungan atau kesehatan mental.'],
+['Bagaimana jika saya lupa kode tiket?','Kode tiket tersimpan di perangkat tempat Anda mengirim laporan dan muncul di halaman Lacak Tiket. Untuk laporan anonim, kode tidak dapat dipulihkan karena kami tidak menyimpan identitas Anda, jadi catat kodenya.'],
+['Apakah ini pengganti layanan darurat?','Bukan. Jika Anda atau orang lain dalam bahaya langsung, segera hubungi layanan darurat setempat atau orang terdekat yang dipercaya.']];
+
+/* ===== UTILITAS & DATA ===== */
+const iso=()=>new Date().toISOString();
+const fmt=x=>new Date(x).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const ls={get:(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const LK='haloftt-v2',MK='haloftt-mine',SK='haloftt-admin',CK='haloftt-ctr';
+async function call(b){const r=await fetch(SHEETS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)});const j=await r.json();if(!j.ok)throw new Error(j.err||'galat');return j.d}
+const trk=t=>({id:t.id,cat:t.cat,step:t.step,anon:t.anon,ts:t.ts,rating:t.rating});
+const api=R?{
+  stats:()=>call({a:'stats'}),submit:f=>call({a:'submit',...f}),track:id=>call({a:'track',id}),rate:(id,s)=>call({a:'rate',id,s}),
+  login:(u,p)=>call({a:'login',u,p}),all:t=>call({a:'all',t}),adv:(t,id)=>call({a:'adv',t,id}),reset:(t,m)=>call({a:'reset',t,m,c:'RESET'})
+}:{
+  stats:async()=>ls.get(LK,[]).map(t=>({cat:t.cat,step:t.step,ts:t.ts,rating:t.rating})),
+  submit:async f=>{const L=ls.get(LK,[]),n=Math.max(ls.get(CK,100),...L.map(t=>+t.id.split('-')[2]))+1,t={id:'FTT-'+YR+'-'+n,...f,step:0,rating:0,ts:{0:iso()}};ls.set(CK,n);ls.set(LK,[...L,t]);return{id:t.id}},
+  track:async id=>{const t=ls.get(LK,[]).find(x=>x.id===id);return t?trk(t):null},
+  rate:async(id,s)=>{ls.set(LK,ls.get(LK,[]).map(t=>t.id===id&&t.step===3&&!t.rating?{...t,rating:s}:t))},
+  login:async(u,p)=>{if(Object.prototype.hasOwnProperty.call(LOCAL_ADMIN,u)&&LOCAL_ADMIN[u]===p)return'local';throw new Error('login')},
+  all:async()=>ls.get(LK,[]),
+  adv:async(t,id)=>{ls.set(LK,ls.get(LK,[]).map(x=>x.id===id&&x.step<3?{...x,step:x.step+1,ts:{...x.ts,[x.step+1]:iso()}}:x))},
+  reset:async(t,m)=>{const L=ls.get(LK,[]),k=m==='all'?[]:L.filter(x=>x.step<3);ls.set(LK,k);return{n:L.length-k.length,arsip:'',sisa:k.length}}
+};
+const calc=tix=>{const rs=tix.filter(t=>t.ts&&t.ts[0]&&t.ts[1]).map(t=>(new Date(t.ts[1])-new Date(t.ts[0]))/36e5),rt=tix.filter(t=>t.rating).map(t=>t.rating);
+  return{total:tix.length,done:tix.filter(t=>t.step===3).length,resp:rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:null,sat:rt.length?Math.round(rt.reduce((a,b)=>a+b,0)/rt.length/5*100):null}};
+const COLS=['Kode Tiket','Kategori','Judul','Isi Laporan','Anonim','Nama','NIM','Status','Diterima','Diverifikasi','Audiensi Dekanat','Selesai','Respons Awal (jam)','Durasi Selesai (hari)','Nilai Kepuasan (1-5)'];
+const row=t=>{const g=i=>t.ts&&t.ts[i]?fmt(t.ts[i]):'',df=(a,b,u)=>t.ts&&t.ts[a]&&t.ts[b]?+((new Date(t.ts[b])-new Date(t.ts[a]))/u).toFixed(1):'';
+  return[t.id,CATS.find(c=>c.id===t.cat).t,t.title||'',t.desc||'',t.anon?'Ya':'Tidak',t.anon?'':t.name||'',t.anon?'':t.nim||'',STEPS[t.step].n,g(0),g(1),g(2),g(3),df(0,1,36e5),df(0,3,864e5),t.rating||'']};
+const copyText=async x=>{try{await navigator.clipboard.writeText(x)}catch(e){const a=document.createElement('textarea');a.value=x;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}};
+async function dl(name,buf){try{const d=window.claude&&await claude.use('downloads');if(d){await d.save({filename:name,data:buf});return}}catch(e){if(e&&e.code==='declined')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf]));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+async function exportXlsx(tix){
+  const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([COLS,...tix.map(row)]);ws['!cols']=COLS.map((c,i)=>({wch:i===3?50:i===2?36:20}));
+  const rs=[['Kategori','Jumlah Laporan','Selesai']].concat(CATS.map(c=>{const a=tix.filter(t=>t.cat===c.id);return[c.t,a.length,a.filter(t=>t.step===3).length]}),[['Total',tix.length,tix.filter(t=>t.step===3).length]]);
+  XLSX.utils.book_append_sheet(wb,ws,'Laporan');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rs),'Ringkasan');
+  await dl('HALO-FTT-laporan-'+new Date().toISOString().slice(0,10)+'.xlsx',XLSX.write(wb,{type:'array',bookType:'xlsx'}))}
+
+/* ===== KOMPONEN ===== */
+function TrackBar({onGo,init='',mine}){
+  const[v,setV]=useState(init);
+  const go=x=>{x=x.trim().toUpperCase();if(/^\d+$/.test(x))x='FTT-'+YR+'-'+x;onGo(x)};
+  return html`<div>
+    <form class="flex gap-2" onSubmit=${e=>{e.preventDefault();go(v)}}>
+      <div class="relative flex-1"><span class="absolute left-3 top-1/2 -translate-y-1/2 mut"><${I} n="Search"/></span>
+        <input class="inp !mt-0 pl-10" aria-label="Kode tiket" placeholder=${'Masukkan kode tiket, mis. FTT-'+YR+'-101'} value=${v} onChange=${e=>setV(e.target.value)}/></div>
+      <button class="btn" type="submit">Lacak</button></form>
+    ${mine.length>0&&html`<div class="flex flex-wrap items-center gap-2 mt-3 text-sm"><span class="mut">Tiket Anda di perangkat ini:</span>
+      ${mine.slice(-4).reverse().map(id=>html`<button key=${id} type="button" class="chip" onClick=${()=>{setV(id);go(id)}}>${id}</button>`)}</div>`}</div>`}
+
+function Ticket({t,adv,rate}){
+  const c=CATS.find(x=>x.id===t.cat);
+  return html`<div class="card p-5 sm:p-6 mt-6">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div><div class="text-xs mut">Kode Tiket</div><div class="text-xl font-extrabold tracking-wide">${t.id}</div></div>
+      <span class="badge">${STEPS[t.step].n}</span></div>
+    <p class="text-sm mut mt-3">${c.t}. ${t.anon?'Dikirim secara anonim.':'Identitas pelapor dirahasiakan.'}</p>
+    <ol class="mt-5">${STEPS.map((s,i)=>{const on=i<=t.step;return html`<li key=${i} class="flex gap-3">
+      <div class="flex flex-col items-center"><span class=${'dot '+(on?'on':'')}>${on?html`<${I} n="Check" c="w-4 h-4"/>`:i+1}</span>${i<3&&html`<span class=${'line '+(i<t.step?'on':'')}></span>`}</div>
+      <div class="pb-5"><div class=${'font-semibold '+(on?'':'mut')}>${s.n}${i===t.step&&t.step<3&&html` <span class="badge ml-1">Saat ini</span>`}</div>
+        <div class="text-sm mut">${s.d}</div>${t.ts&&t.ts[i]&&html`<div class="text-xs mt-0.5 red font-semibold">${fmt(t.ts[i])}</div>`}</div></li>`})}</ol>
+    ${t.step===3&&html`<div class="border-t pt-4 mb-4" style=${{borderColor:'var(--bd)'}}>${t.rating?html`<p class="text-sm">Terima kasih atas penilaian Anda: <b>${t.rating}/5</b>.</p>`:html`<div><p class="text-sm font-semibold">Bagaimana penanganan laporan Anda?</p>
+      <div class="flex flex-wrap gap-2 mt-2">${[1,2,3,4,5].map(n=>html`<button key=${n} class="btn2 !px-3 !py-1.5" aria-label=${'Beri nilai '+n+' dari 5'} onClick=${()=>rate(t.id,n)}>${n}<${I} n="Star" c="w-4 h-4"/></button>`)}</div></div>`}</div>`}
+    ${adv&&t.step<3&&html`<button class="btn2" onClick=${()=>adv(t.id)}><${I} n="Zap" c="w-4 h-4"/>Perbarui status (admin)</button>`}</div>`}
+
+function Stats({tix}){
+  const s=calc(tix);
+  const it=[['Total Laporan Masuk',s.total,'FileText'],['Kasus Selesai',s.done,'CheckCheck'],['Rata-rata Waktu Respons',s.resp===null?'Target < 12 Jam':s.resp<1?'< 1 Jam':s.resp.toFixed(1)+' Jam','Clock'],['Indeks Kepuasan',s.sat===null?'Belum ada':s.sat+'%','Star']];
+  return html`<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">${it.map(([l,v,ic])=>html`<div key=${l} class="card p-4 sm:p-5">
+    <div class="ico"><${I} n=${ic}/></div><div key=${v} class="pop text-2xl sm:text-3xl font-extrabold mt-3">${v}</div><div class="text-sm mut mt-1">${l}</div></div>`)}</div>`}
+
+function Home({tix,mine,goTrack,goRep}){
+  const strip=[['Clock','Respon Awal < 12 Jam'],['ShieldCheck','100% Kerahasiaan Terjaga'],['Users','Sinergi Lintas Departemen FTT']];
+  return html`<div>
+    <section style=${{background:'linear-gradient(180deg,var(--soft),var(--bg))'}}><div class=${W+' py-12 sm:py-16 text-center'}>
+      <span class="badge">ADKESMAH BEM FTT IPB University</span>
+      <h1 class="text-3xl sm:text-5xl font-extrabold mt-4 max-w-3xl mx-auto leading-tight">Pusat Layanan Advokasi & Kesejahteraan Mahasiswa FTT</h1>
+      <p class="mut mt-4 max-w-2xl mx-auto sm:text-lg">Sampaikan kendala akademik, penyesuaian UKT, KRS, fasilitas laboratorium, maupun isu non-akademik secara aman, transparan, dan terpantau hingga tuntas.</p>
+      <div class="card p-4 sm:p-5 max-w-2xl mx-auto mt-8 text-left"><div class="font-semibold mb-3">Lacak Status Tiket</div><${TrackBar} mine=${mine} onGo=${goTrack}/></div>
+      <div class="flex flex-wrap justify-center gap-x-8 gap-y-3 mt-8">${strip.map(([ic,t])=>html`<div key=${t} class="flex items-center gap-2 font-semibold text-sm"><span class="red"><${I} n=${ic}/></span>${t}</div>`)}</div></div></section>
+    <section class=${W+' py-10'}><h2 class="text-2xl font-extrabold">Apa yang ingin Anda laporkan?</h2><p class="mut mt-1">Pilih kategori layanan, formulir akan terbuka dengan kategori yang sudah terisi.</p>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">${CATS.map(c=>html`<button key=${c.id} class="card hov p-5 text-left" onClick=${()=>goRep(c.id)}>
+        <div class="ico"><${I} n=${c.i}/></div><div class="font-bold mt-3">${c.t}</div><div class="text-sm mut mt-1">${c.d}</div>
+        <div class="red text-sm font-semibold mt-3 inline-flex items-center gap-1">Buat laporan <${I} n="ArrowRight" c="w-4 h-4"/></div></button>`)}</div></section>
+    <section class=${W+' pb-10'}><h2 class="text-2xl font-extrabold mb-4">Transparansi layanan</h2><${Stats} tix=${tix}/></section>
+    <section class=${W+' pb-12'}><h2 class="text-2xl font-extrabold">Perjalanan laporan Anda</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">${STEPS.map((s,i)=>html`<div key=${i} class="card p-4"><span class="dot on">${i+1}</span><div class="font-bold mt-2">${s.n}</div><div class="text-sm mut mt-1">${s.d}</div></div>`)}</div></section></div>`}
+
+function Fld({l,e,children}){return html`<label class="block"><span class="text-sm font-semibold">${l}</span>${children}${e&&html`<span class="text-xs block mt-1 red font-semibold">${e}</span>`}</label>`}
+
+function Report({cat0,onSubmit}){
+  const[f,setF]=useState({cat:cat0||'',name:'',nim:'',title:'',desc:'',anon:false}),[er,setEr]=useState({}),[busy,setBusy]=useState(false);
+  const set=(k,v)=>setF(o=>({...o,[k]:v}));
+  const sub=async e=>{e.preventDefault();const x={};
+    if(!f.cat)x.cat='Pilih salah satu kategori layanan.';
+    if(!f.anon){if(!f.name.trim())x.name='Nama wajib diisi, atau aktifkan mode anonim.';if(f.nim.trim().length<5)x.nim='NIM wajib diisi (minimal 5 karakter), atau aktifkan mode anonim.'}
+    if(f.title.trim().length<5)x.title='Tulis judul singkat minimal 5 karakter.';
+    if(f.desc.trim().length<20)x.desc='Ceritakan kendala Anda minimal 20 karakter agar mudah ditindaklanjuti.';
+    setEr(x);if(Object.keys(x).length)return;
+    setBusy(true);try{await onSubmit(f)}catch(err){setEr({form:'Laporan belum terkirim. Periksa koneksi internet Anda lalu coba lagi.'});setBusy(false)}};
+  return html`<div class=${W+' py-10 max-w-3xl'}><h1 class="text-3xl font-extrabold">Buat Laporan</h1>
+    <p class="mut mt-1">Ceritakan kendala Anda dengan tenang. Kami hadir untuk mendengarkan dan mendampingi.</p>
+    <form class="mt-6 grid gap-5" onSubmit=${sub} noValidate>
+      <div><div class="text-sm font-semibold mb-2">Kategori layanan</div>
+        <div class="grid sm:grid-cols-2 gap-3">${CATS.map(c=>html`<button key=${c.id} type="button" class=${'sel '+(f.cat===c.id?'on':'')} aria-pressed=${f.cat===c.id} onClick=${()=>set('cat',c.id)}>
+          <span class="ico !w-9 !h-9"><${I} n=${c.i} c="w-4 h-4"/></span><span class="block font-semibold text-sm">${c.t}</span></button>`)}</div>
+        ${er.cat&&html`<span class="text-xs block mt-1 red font-semibold">${er.cat}</span>`}</div>
+      <div class="card p-4 flex items-center gap-4"><div class="flex-1"><div class="font-semibold flex items-center gap-2"><${I} n="EyeOff" c="w-4 h-4"/>Kirim Sebagai Anonim</div>
+        <div class="text-sm mut">Nama dan NIM tidak diminta dan tidak disimpan. Simpan kode tiket Anda untuk memantau laporan.</div></div>
+        <button type="button" role="switch" aria-label="Kirim sebagai anonim" aria-checked=${f.anon} class=${'sw '+(f.anon?'on':'')} onClick=${()=>setF(o=>({...o,anon:!o.anon,name:'',nim:''}))}><span></span></button></div>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <${Fld} l="Nama Lengkap" e=${er.name}><input class="inp" disabled=${f.anon} placeholder=${f.anon?'Disembunyikan (mode anonim)':'Nama Anda'} value=${f.name} onChange=${e=>set('name',e.target.value)}/><//>
+        <${Fld} l="NIM" e=${er.nim}><input class="inp" disabled=${f.anon} placeholder=${f.anon?'Disembunyikan (mode anonim)':'Nomor Induk Mahasiswa'} value=${f.nim} onChange=${e=>set('nim',e.target.value)}/><//></div>
+      <${Fld} l="Judul Laporan" e=${er.title}><input class="inp" maxLength="150" placeholder="Ringkas dalam satu kalimat" value=${f.title} onChange=${e=>set('title',e.target.value)}/><//>
+      <${Fld} l="Ceritakan Kendala Anda" e=${er.desc}><textarea class="inp" rows="5" maxLength="3000" placeholder="Apa yang terjadi, kapan, dan bantuan apa yang Anda harapkan?" value=${f.desc} onChange=${e=>set('desc',e.target.value)}></textarea><//>
+      <p class="text-xs mut">Laporan dicatat dalam arsip ADKESMAH untuk penanganan dan evaluasi layanan. Jika Anda memilih anonim, nama dan NIM tidak disimpan.</p>
+      ${er.form&&html`<p class="text-sm red font-semibold" role="alert">${er.form}</p>`}
+      <button class="btn !py-3" type="submit" disabled=${busy}><${I} n="Send" c="w-4 h-4"/>${busy?'Mengirim…':'Kirim Laporan'}</button></form></div>`}
+
+function Modal({t,close,track}){
+  const[ok,setOk]=useState(false);
+  const copy=async()=>{await copyText(t.id);setOk(true);setTimeout(()=>setOk(false),2000)};
+  return html`<div class="fixed inset-0 z-[70] flex items-center justify-center p-4" style=${{background:'rgba(0,0,0,.55)'}} role="dialog" aria-modal="true" aria-label="Laporan terkirim">
+    <div class="card p-6 max-w-md w-full text-center" style=${{background:'var(--bg)'}}>
+      <div class="ico mx-auto !w-14 !h-14 !rounded-full"><${I} n="Check" c="w-7 h-7"/></div>
+      <h2 class="text-xl font-extrabold mt-4">Laporan berhasil terkirim</h2>
+      <p class="mut text-sm mt-1">Terima kasih sudah berani bersuara. Simpan kode tiket ini untuk memantau perkembangan laporan Anda.${t.anon?' Karena dikirim anonim, kode ini satu-satunya cara melacak laporan.':''}</p>
+      <div class="my-4 py-4 rounded-xl text-2xl font-extrabold tracking-wide red" style=${{border:'2px dashed var(--red)',background:'var(--soft)'}}>${t.id}</div>
+      <div class="grid gap-2"><button class="btn" onClick=${copy}><${I} n=${ok?'Check':'Copy'} c="w-4 h-4"/>${ok?'Kode Tersalin':'Salin Kode Tiket'}</button>
+        <button class="btn2" onClick=${track}>Lacak Tiket Ini</button><button class="btn2" onClick=${close}>Tutup</button></div></div></div>`}
+
+function Archive({tix}){
+  const[m,setM]=useState(''),say=x=>{setM(x);setTimeout(()=>setM(''),3500)},rows=tix.map(row);
+  return html`<div class="card p-5 mt-6"><div class="flex flex-wrap items-start justify-between gap-3"><div><h2 class="font-bold">Arsip data laporan</h2>
+    <p class="text-sm mut">${rows.length} laporan tercatat. Sumber data: ${R?'Google Sheets (terpusat)':'peramban ini (mode uji)'}.</p></div>
+    <div class="flex flex-wrap gap-2"><button class="btn" disabled=${!rows.length} onClick=${()=>exportXlsx(tix).catch(()=>say('Gagal membuat file.'))}><${I} n="Download" c="w-4 h-4"/>Unduh Spreadsheet (.xlsx)</button>
+      <button class="btn2" disabled=${!rows.length} onClick=${async()=>{await copyText([COLS,...rows].map(r=>r.map(v=>String(v).replace(/[\t\n\r]+/g,' ')).join('\t')).join('\n'));say('Tersalin. Tempel di sel A1 Google Sheets atau Excel.')}}><${I} n="Copy" c="w-4 h-4"/>Salin untuk Google Sheets</button></div></div>
+    ${m&&html`<p class="text-sm red font-semibold mt-3" role="status">${m}</p>`}
+    ${!rows.length&&html`<p class="text-sm mut mt-4">Belum ada laporan masuk. Data akan muncul di sini begitu mahasiswa mengirim laporan.</p>`}
+    ${rows.length>0&&html`<div class="overflow-x-auto mt-4"><table class="text-xs w-full whitespace-nowrap"><thead><tr>${COLS.map(c=>html`<th key=${c} class="text-left p-2 mut font-semibold">${c}</th>`)}</tr></thead>
+      <tbody>${rows.slice().reverse().slice(0,10).map(r=>html`<tr key=${r[0]} class="border-t" style=${{borderColor:'var(--bd)'}}>${r.map((v,i)=>html`<td key=${i} class="p-2 max-w-[14rem] truncate">${v}</td>`)}</tr>`)}</tbody></table></div>
+    <p class="text-xs mut mt-2">Menampilkan 10 laporan terbaru. File unduhan memuat semua baris dan lembar Ringkasan.</p>`}</div>`}
+
+function ResetModal({tix,close,onReset}){
+  const[m,setM]=useState('done'),[c,setC]=useState(''),[busy,setBusy]=useState(false),[er,setEr]=useState('');
+  const nd=tix.filter(t=>t.step===3).length,n=m==='done'?nd:tix.length,okc=c==='RESET'&&n>0&&!busy;
+  const run=async()=>{setBusy(true);setEr('');try{await onReset(m)}catch(e){setEr('Reset gagal. Periksa koneksi Anda lalu coba lagi.');setBusy(false)}};
+  const opt=[['done','Hanya laporan yang sudah Selesai ('+nd+')','Laporan yang masih berjalan tetap tersimpan dan bisa dilacak. Disarankan.'],['all','Semua laporan ('+tix.length+')','Termasuk yang masih diproses. Tiketnya tidak bisa dilacak lagi.']];
+  return html`<div class="fixed inset-0 z-[70] flex items-start sm:items-center justify-center p-4 overflow-y-auto" style=${{background:'rgba(0,0,0,.55)'}} role="dialog" aria-modal="true" aria-label="Reset data laporan">
+    <div class="card p-6 max-w-lg w-full" style=${{background:'var(--bg)'}}>
+      <div class="ico"><${I} n="TriangleAlert"/></div><h2 class="text-xl font-extrabold mt-3">Reset data laporan</h2>
+      <p class="text-sm mut mt-1">${R?'Laporan dipindahkan ke tab arsip bulan ini di Google Sheets, lalu dihapus dari daftar aktif. Nomor tiket tidak akan diulang.':'Mode uji: data yang direset dihapus permanen dari peramban ini. Unduh spreadsheet terlebih dahulu.'}</p>
+      <div class="grid gap-2 mt-4" role="radiogroup" aria-label="Cakupan reset">${opt.map(([k,t,d])=>html`<button key=${k} type="button" role="radio" aria-checked=${m===k} class=${'sel '+(m===k?'on':'')} onClick=${()=>setM(k)}><span><span class="block font-semibold text-sm">${t}</span><span class="block text-xs mut">${d}</span></span></button>`)}</div>
+      <button class="btn2 mt-4 w-full" disabled=${!tix.length} onClick=${()=>exportXlsx(tix)}><${I} n="Download" c="w-4 h-4"/>Unduh Spreadsheet (.xlsx) dulu</button>
+      <div class="mt-4"><${Fld} l="Ketik RESET untuk melanjutkan" e=${er}><input class="inp" aria-label="Ketik RESET untuk melanjutkan" autoComplete="off" value=${c} onChange=${e=>setC(e.target.value)}/><//></div>
+      <div class="grid grid-cols-2 gap-2 mt-4"><button class="btn2" onClick=${close} disabled=${busy}>Batal</button>
+        <button class="btn" disabled=${!okc} onClick=${run}><${I} n="Trash2" c="w-4 h-4"/>${busy?'Memproses…':'Reset '+n+' Laporan'}</button></div></div></div>`}
+
+function Login({onLogin}){
+  const[u,setU]=useState(''),[pw,setPw]=useState(''),[er,setEr]=useState(''),[busy,setBusy]=useState(false);
+  const sub=async e=>{e.preventDefault();setBusy(true);setEr('');
+    try{await onLogin(u.trim(),pw)}catch(x){setEr(x.message==='login'?'Nama pengguna atau kata sandi salah.':x.message==='terkunci'?'Terlalu banyak percobaan gagal. Coba lagi dalam 10 menit.':'Tidak dapat terhubung ke server. Periksa koneksi Anda.');setBusy(false)}};
+  return html`<div class=${W+' py-12 max-w-md'}><div class="card p-6"><div class="ico"><${I} n="Lock"/></div>
+    <h1 class="text-2xl font-extrabold mt-3">Masuk Admin</h1>
+    <p class="text-sm mut mt-1">Rapor Kinerja dan data laporan hanya dapat diakses pengurus ADKESMAH.</p>
+    <form class="mt-4 grid gap-3" onSubmit=${sub}>
+      <${Fld} l="Nama pengguna"><input class="inp" autoComplete="username" value=${u} onChange=${e=>setU(e.target.value)}/><//>
+      <${Fld} l="Kata sandi" e=${er}><input class="inp" type="password" autoComplete="current-password" value=${pw} onChange=${e=>setPw(e.target.value)}/><//>
+      <button class="btn" type="submit" disabled=${busy}>${busy?'Memeriksa…':'Masuk'}</button></form></div></div>`}
+
+function Rapor({tix,adm,adv,logout,reload,goTrack,onReset}){
+  const total=tix.length,rec=[...tix].reverse().slice(0,5),[show,setShow]=useState(false),[msg,setMsg]=useState('');
+  const doReset=async m=>{const r=await onReset(m);setShow(false);setMsg(r.n+' laporan '+(r.arsip?'diarsipkan ke tab “'+r.arsip+'” dan ':'')+'dihapus dari daftar aktif. '+r.sisa+' laporan masih berjalan.')};
+  return html`<div class=${W+' py-10'}><div class="flex flex-wrap items-center justify-between gap-3"><h1 class="text-3xl font-extrabold">Rapor Kinerja</h1>
+    <div class="flex gap-2"><button class="btn2" onClick=${reload}><${I} n="RefreshCw" c="w-4 h-4"/>Muat ulang</button><button class="btn2" onClick=${logout}><${I} n="LogOut" c="w-4 h-4"/>Keluar (${adm.u})</button></div></div>
+    <p class="mut mt-1 mb-5">Diperbarui otomatis setiap menit dan setiap ada perubahan.</p>
+    <${Stats} tix=${tix}/>
+    <div class="grid lg:grid-cols-2 gap-5 mt-6">
+      <div class="card p-5"><h2 class="font-bold mb-4">Laporan per kategori</h2>${CATS.map(c=>{const n=tix.filter(t=>t.cat===c.id).length;return html`<div key=${c.id} class="mb-4 last:mb-0"><div class="flex justify-between text-sm font-semibold"><span>${c.t}</span><span>${n}</span></div>
+        <div class="h-2 rounded-full mt-1" style=${{background:'var(--bd)'}}><div class="h-2 rounded-full" style=${{width:(total?n/total*100:0)+'%',background:'var(--red)',transition:'width .4s'}}></div></div></div>`})}</div>
+      <div class="card p-5"><h2 class="font-bold mb-4">Laporan terbaru</h2>${!rec.length&&html`<p class="text-sm mut">Belum ada laporan masuk.</p>`}
+        ${rec.map(t=>html`<div key=${t.id} class="flex items-center justify-between gap-3 py-2.5 border-b last:border-0" style=${{borderColor:'var(--bd)'}}>
+          <button class="text-left" onClick=${()=>goTrack(t.id)}><span class="font-semibold text-sm block">${t.id}</span><span class="text-xs mut">${CATS.find(c=>c.id===t.cat).t}</span></button>
+          <span class="flex items-center gap-2"><span class="badge">${STEPS[t.step].n}</span>${t.step<3&&html`<button class="btn2 !py-1 !px-2 text-xs" aria-label=${'Majukan status '+t.id} onClick=${()=>adv(t.id)}>Majukan</button>`}</span></div>`)}</div></div>
+    <${Archive} tix=${tix}/>
+    <div class="card p-5 mt-6"><h2 class="font-bold">Reset data bulanan</h2>
+      <p class="text-sm mut mt-1">Kosongkan daftar aktif setiap awal bulan agar data tetap terkontrol. ${R?'Laporan lama diarsipkan otomatis ke tab “Arsip tahun-bulan” di Google Sheets sebelum dihapus.':'Mode uji: data dihapus permanen, jadi unduh spreadsheet dulu.'}</p>
+      ${msg&&html`<p class="text-sm red font-semibold mt-3" role="status">${msg}</p>`}
+      <button class="btn2 mt-3" style=${{color:'var(--red)',borderColor:'var(--red)'}} onClick=${()=>{setMsg('');setShow(true)}}><${I} n="Trash2" c="w-4 h-4"/>Reset Data…</button></div>
+    ${show&&html`<${ResetModal} tix=${tix} close=${()=>setShow(false)} onReset=${doReset}/>`}</div>`}
+
+function App(){
+  const P=NAV.map(n=>n[0]),pr=()=>{const x=location.hash.slice(1);return P.includes(x)?x:'beranda'};
+  const[pg,setPg]=useState(pr),[tix,setTix]=useState([]),[cat,setCat]=useState(''),[code,setCode]=useState(''),[modal,setModal]=useState(null),[menu,setMenu]=useState(false),[op,setOp]=useState(0),[ver,setVer]=useState(0),[found,setFound]=useState(null),[fs,setFs]=useState(''),[mine,setMine]=useState(()=>ls.get(MK,[])),
+    [adm,setAdm]=useState(()=>{try{return JSON.parse(sessionStorage.getItem(SK))}catch(e){return null}});
+  useEffect(()=>{const f=()=>{setPg(pr());window.scrollTo(0,0)};addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[]);
+  const go=p=>{setMenu(false);setPg(p);window.scrollTo(0,0);try{location.hash=p}catch(e){}};
+  const logout=()=>{setAdm(null);try{sessionStorage.removeItem(SK)}catch(e){}go('beranda')};
+  useEffect(()=>{let off=false;(async()=>{try{const d=adm?await api.all(adm.t):await api.stats();if(!off)setTix(d)}catch(e){if(e.message==='sesi'&&!off)logout()}})();return()=>{off=true}},[adm,ver]);
+  useEffect(()=>{if(adm&&pg==='rapor'){const i=setInterval(()=>setVer(v=>v+1),60000);return()=>clearInterval(i)}},[adm,pg]);
+  useEffect(()=>{if(!code){setFound(null);setFs('');return}let off=false;setFs('load');setFound(f=>f&&f.id===code?f:null);
+    api.track(code).then(t=>{if(!off){setFound(t);setFs(t?'':'none')}}).catch(()=>{if(!off){setFound(null);setFs('err')}});return()=>{off=true}},[code,ver]);
+  const login=async(u,p)=>{const t=await api.login(u,p),a={u,t};setAdm(a);try{sessionStorage.setItem(SK,JSON.stringify(a))}catch(e){}};
+  const adv=async id=>{try{await api.adv(adm.t,id)}catch(e){if(e.message==='sesi')return logout()}setVer(v=>v+1)};
+  const rate=async(id,s)=>{try{await api.rate(id,s)}catch(e){}setVer(v=>v+1)};
+  const reset=async m=>{try{return await api.reset(adm.t,m)}catch(e){if(e.message==='sesi')logout();throw e}finally{setVer(v=>v+1)}};
+  const goRep=c=>{setCat(c);go('lapor')},goTrack=c=>{setCode(c);go('lacak')};
+  const add=async f=>{const r=await api.submit({cat:f.cat,title:f.title.trim(),desc:f.desc.trim(),anon:f.anon,name:f.anon?'':f.name.trim(),nim:f.anon?'':f.nim.trim()});
+    const m=[...mine,r.id];setMine(m);ls.set(MK,m);setModal({id:r.id,anon:f.anon});setVer(v=>v+1);setCat('');go('beranda')};
+  const nav=NAV.filter(n=>n[0]!=='rapor'||adm);
+  return html`<div>
+    ${!R&&html`<div class="text-center text-sm font-semibold px-4 py-2 text-white" style=${{background:'#92400E'}} role="alert">Mode uji: SHEETS_URL belum diisi, jadi data hanya tersimpan di peramban ini dan tidak masuk ke Google Sheets.</div>`}
+    <header class="sticky z-50 border-b" style=${{top:'env(safe-area-inset-top,0px)',background:'var(--bg)',borderColor:'var(--bd)'}}>
+      <div class=${W+' h-16 flex items-center justify-between gap-3'}>
+        <button class="flex items-center gap-2" onClick=${()=>go('beranda')} aria-label="HALO-FTT, ke beranda">
+          <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white" style=${{background:'var(--red)'}}><${I} n="HeartHandshake"/></span>
+          <span class="font-extrabold text-lg">HALO-FTT</span><span class="hidden sm:inline mut text-sm font-semibold">| ADKESMAH BEM FTT</span></button>
+        <nav class="hidden lg:flex gap-1">${nav.map(([k,l])=>html`<button key=${k} class=${'nl '+(pg===k?'on':'')} onClick=${()=>go(k)}>${l}</button>`)}</nav>
+        <div class="flex items-center gap-2"><button class="btn hidden sm:inline-flex" onClick=${()=>goRep('')}>Lapor Sekarang</button>
+          <button class="btn2 lg:hidden !px-2.5" aria-label="Buka menu" onClick=${()=>setMenu(!menu)}><${I} n=${menu?'X':'Menu'}/></button></div></div>
+      ${menu&&html`<div class="lg:hidden border-t px-4 py-2 grid" style=${{borderColor:'var(--bd)'}}>${nav.map(([k,l])=>html`<button key=${k} class=${'nl '+(pg===k?'on':'')} onClick=${()=>go(k)}>${l}</button>`)}
+        <button class="btn my-2 sm:hidden" onClick=${()=>goRep('')}>Lapor Sekarang</button></div>`}</header>
+    <main>
+      ${pg==='beranda'&&html`<${Home} tix=${tix} mine=${mine} goTrack=${goTrack} goRep=${goRep}/>`}
+      ${pg==='lapor'&&html`<${Report} cat0=${cat} onSubmit=${add}/>`}
+      ${pg==='lacak'&&html`<div class=${W+' py-10 max-w-3xl'}><h1 class="text-3xl font-extrabold">Lacak Tiket</h1>
+        <p class="mut mt-1 mb-5">Masukkan kode tiket untuk melihat status dan lini masa penanganan.</p>
+        <${TrackBar} key=${code} init=${code} mine=${mine} onGo=${setCode}/>
+        ${code&&fs==='load'&&!found&&html`<p class="mut mt-6" role="status">Mencari tiket…</p>`}
+        ${fs==='none'&&html`<div class="card p-5 mt-6"><div class="font-bold">Tiket ${code} tidak ditemukan</div><p class="text-sm mut mt-1">Periksa kembali penulisan kode. Kode tiket berformat FTT-${YR}-nomor.</p></div>`}
+        ${fs==='err'&&html`<div class="card p-5 mt-6"><div class="font-bold">Tidak dapat terhubung ke server</div><p class="text-sm mut mt-1">Periksa koneksi internet Anda lalu coba lagi.</p></div>`}
+        ${found&&html`<${Ticket} t=${found} adv=${adm?adv:null} rate=${rate}/>`}</div>`}
+      ${pg==='faq'&&html`<div class=${W+' py-10 max-w-3xl'}><h1 class="text-3xl font-extrabold">Pusat Bantuan (FAQ)</h1>
+        <p class="mut mt-1 mb-5">Jawaban atas pertanyaan yang paling sering diajukan mahasiswa FTT.</p>
+        <div class="grid gap-3">${FAQ.map(([q,a],i)=>html`<div key=${i} class="card"><button class="w-full flex items-center justify-between gap-3 p-4 text-left font-semibold" aria-expanded=${op===i+1} onClick=${()=>setOp(op===i+1?0:i+1)}>${q}<span style=${{transform:op===i+1?'rotate(180deg)':'none'}}><${I} n="ChevronDown"/></span></button>
+          ${op===i+1&&html`<p class="px-4 pb-4 text-sm mut">${a}</p>`}</div>`)}</div></div>`}
+      ${pg==='rapor'&&!adm&&html`<${Login} onLogin=${login}/>`}
+      ${pg==='rapor'&&adm&&html`<${Rapor} tix=${tix} adm=${adm} adv=${adv} logout=${logout} reload=${()=>setVer(v=>v+1)} goTrack=${goTrack} onReset=${reset}/>`}
+    </main>
+    <footer class="border-t mt-6" style=${{borderColor:'var(--bd)',background:'var(--surf)'}}><div class=${W+' py-6 text-sm mut flex flex-wrap justify-between gap-3'}>
+      <span>© ${YR} ADKESMAH BEM FTT, IPB University.${R?'':' Mode uji: data tersimpan di peramban ini.'}</span>
+      <button class="underline" onClick=${()=>go('rapor')}>${adm?'Rapor Kinerja':'Masuk Admin'}</button></div></footer>
+    ${modal&&html`<${Modal} t=${modal} close=${()=>setModal(null)} track=${()=>{const c=modal.id;setModal(null);goTrack(c)}}/>`}</div>`}
+
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+</body>
+</html>
